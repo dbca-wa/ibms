@@ -1,8 +1,6 @@
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
-
-import ibms.mixer_faker_compat  # noqa: F401  -- must precede mixer import
-from mixer.backend.django import mixer
+from model_bakery import baker
 
 from ibms.forms import ClearGLPivotForm, UploadForm
 from ibms.tests import IbmsTestCase
@@ -28,7 +26,7 @@ class UploadFormTest(IbmsTestCase):
 
     def test_upload_form_file_required(self):
         """UploadForm should require file upload"""
-        fy = mixer.blend(FinancialYear, financialYear="2024/25")
+        fy = baker.make(FinancialYear, financialYear="2024/25")
         form = UploadForm(
             data={
                 "upload_file_type": "ibm_data",
@@ -40,7 +38,7 @@ class UploadFormTest(IbmsTestCase):
 
     def test_upload_form_csv_validation_rejects_json(self):
         """UploadForm should reject JSON files"""
-        fy = mixer.blend(FinancialYear, financialYear="2024/25")
+        fy = baker.make(FinancialYear, financialYear="2024/25")
         json_file = SimpleUploadedFile("test.json", b'{"test": "data"}', content_type="application/json")
 
         form = UploadForm(
@@ -68,7 +66,7 @@ class UploadFormTest(IbmsTestCase):
 
     def test_upload_form_file_type_required(self):
         """UploadForm should require file type selection"""
-        fy = mixer.blend(FinancialYear, financialYear="2024/25")
+        fy = baker.make(FinancialYear, financialYear="2024/25")
         csv_file = SimpleUploadedFile("test.csv", b"data", content_type="text/csv")
 
         form = UploadForm(
@@ -83,8 +81,8 @@ class UploadFormTest(IbmsTestCase):
 
     def test_upload_form_financial_year_queryset(self):
         """UploadForm should include all available financial years"""
-        fy1 = mixer.blend(FinancialYear, financialYear="2024/25")
-        fy2 = mixer.blend(FinancialYear, financialYear="2023/24")
+        fy1 = baker.make(FinancialYear, financialYear="2024/25")
+        fy2 = baker.make(FinancialYear, financialYear="2023/24")
 
         form = UploadForm()
         fy_queryset = form.fields["financial_year"].queryset
@@ -95,9 +93,9 @@ class UploadFormTest(IbmsTestCase):
 
     def test_upload_form_financial_year_ordered_descending(self):
         """UploadForm should order financial years in descending order"""
-        fy1 = mixer.blend(FinancialYear, financialYear="2022/23")
-        fy2 = mixer.blend(FinancialYear, financialYear="2024/25")
-        fy3 = mixer.blend(FinancialYear, financialYear="2023/24")
+        fy1 = baker.make(FinancialYear, financialYear="2022/23")
+        fy2 = baker.make(FinancialYear, financialYear="2024/25")
+        fy3 = baker.make(FinancialYear, financialYear="2023/24")
 
         form = UploadForm()
         fy_values = list(form.fields["financial_year"].queryset.values_list("financialYear", flat=True))
@@ -119,8 +117,8 @@ class ClearGLPivotFormTest(IbmsTestCase):
 
     def test_clear_glpivot_form_financial_year_queryset_populated(self):
         """ClearGLPivotForm should include available financial years"""
-        fy1 = mixer.blend(FinancialYear, financialYear="2024/25")
-        fy2 = mixer.blend(FinancialYear, financialYear="2023/24")
+        fy1 = baker.make(FinancialYear, financialYear="2024/25")
+        fy2 = baker.make(FinancialYear, financialYear="2023/24")
 
         form = ClearGLPivotForm()
         fy_queryset = form.fields["financial_year"].queryset
@@ -131,7 +129,7 @@ class ClearGLPivotFormTest(IbmsTestCase):
 
     def test_clear_glpivot_form_valid_submission(self):
         """ClearGLPivotForm should be valid with financial year"""
-        fy = mixer.blend(FinancialYear, financialYear="2024/25")
+        fy = baker.make(FinancialYear, financialYear="2024/25")
 
         form = ClearGLPivotForm(
             data={
@@ -143,9 +141,9 @@ class ClearGLPivotFormTest(IbmsTestCase):
 
     def test_clear_glpivot_form_financial_year_ordered_descending(self):
         """ClearGLPivotForm should order financial years descending"""
-        fy1 = mixer.blend(FinancialYear, financialYear="2022/23")
-        fy2 = mixer.blend(FinancialYear, financialYear="2024/25")
-        fy3 = mixer.blend(FinancialYear, financialYear="2023/24")
+        fy1 = baker.make(FinancialYear, financialYear="2022/23")
+        fy2 = baker.make(FinancialYear, financialYear="2024/25")
+        fy3 = baker.make(FinancialYear, financialYear="2023/24")
 
         form = ClearGLPivotForm()
         fy_values = list(form.fields["financial_year"].queryset.values_list("financialYear", flat=True))

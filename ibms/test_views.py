@@ -4,9 +4,7 @@ from datetime import date
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test.client import Client
 from django.urls import reverse
-
-import ibms.mixer_faker_compat  # noqa: F401  -- must precede mixer import
-from mixer.backend.django import mixer
+from model_bakery import baker
 from reversion.models import Version
 
 from ibms.models import FinancialYear, GLPivDownload, IBMData
@@ -114,7 +112,7 @@ class IbmsViewsTest(IbmsTestCase):
         """Test the superuser-only view to clear GLPivDownload data for a given financial year."""
         self.client.login(username="admin", password="test")
         # Start with some GLPivDownload data.
-        mixer.blend(GLPivDownload, fy=self.fy)
+        baker.make(GLPivDownload, fy=self.fy)
         self.assertTrue(GLPivDownload.objects.exists())
         url = reverse("ibms:clearglpivot")
         resp = self.client.post(url, data={"financial_year": self.fy.financialYear}, follow=True)
@@ -143,7 +141,7 @@ class IbmsViewsTest(IbmsTestCase):
     def test_ibms_ajax_endpoints(self):
         """Test that the IBMS AJAX endpoints work"""
         for _ in range(20):
-            mixer.blend(GLPivDownload, codeID=self.ibmdata.ibmIdentifier[0:29], downloadPeriod=date.today().strftime("%d/%m/%Y"))
+            baker.make(GLPivDownload, codeID=self.ibmdata.ibmIdentifier[0:29], downloadPeriod=date.today().strftime("%d/%m/%Y"))
 
         for endpoint in [
             "ajax_glpivdownload_financialyear",
@@ -175,9 +173,9 @@ class ClearGLPivotViewTest(IbmsTestCase):
     def test_clear_glpivot_delete_count_message(self):
         """Clear GLPivot should show success message with correct count"""
         # Create multiple GLPivDownload records
-        mixer.blend(GLPivDownload, fy=self.fy)
-        mixer.blend(GLPivDownload, fy=self.fy)
-        mixer.blend(GLPivDownload, fy=self.fy)
+        baker.make(GLPivDownload, fy=self.fy)
+        baker.make(GLPivDownload, fy=self.fy)
+        baker.make(GLPivDownload, fy=self.fy)
 
         url = reverse("ibms:clearglpivot")
         response = self.client.post(url, data={"financial_year": self.fy.financialYear, "confirm": "Confirm"}, follow=True)
@@ -187,8 +185,8 @@ class ClearGLPivotViewTest(IbmsTestCase):
 
     def test_clear_glpivot_cancel_button_redirects(self):
         """Clear GLPivot cancel button should not delete records"""
-        mixer.blend(GLPivDownload, fy=self.fy)
-        mixer.blend(GLPivDownload, fy=self.fy)
+        baker.make(GLPivDownload, fy=self.fy)
+        baker.make(GLPivDownload, fy=self.fy)
 
         initial_count = GLPivDownload.objects.count()
 
@@ -202,12 +200,12 @@ class ClearGLPivotViewTest(IbmsTestCase):
     def test_clear_glpivot_only_fy_records_deleted(self):
         """Clear GLPivot should only delete records for selected FY"""
         # Create records for current FY
-        mixer.blend(GLPivDownload, fy=self.fy)
-        mixer.blend(GLPivDownload, fy=self.fy)
+        baker.make(GLPivDownload, fy=self.fy)
+        baker.make(GLPivDownload, fy=self.fy)
 
         # Create records for different FY
-        other_fy = mixer.blend(FinancialYear, financialYear="2023/24")
-        mixer.blend(GLPivDownload, fy=other_fy)
+        other_fy = baker.make(FinancialYear, financialYear="2023/24")
+        baker.make(GLPivDownload, fy=other_fy)
 
         url = reverse("ibms:clearglpivot")
         response = self.client.post(url, data={"financial_year": self.fy.financialYear, "confirm": "Confirm"}, follow=True)
@@ -221,7 +219,7 @@ class ClearGLPivotViewTest(IbmsTestCase):
         self.client.logout()
         self.client.login(username="testuser", password="test")
 
-        mixer.blend(GLPivDownload, fy=self.fy)
+        baker.make(GLPivDownload, fy=self.fy)
 
         url = reverse("ibms:clearglpivot")
         response = self.client.post(url, data={"financial_year": self.fy.financialYear}, follow=True)
@@ -261,7 +259,7 @@ class DataAmendmentListViewTest(IbmsTestCase):
         super().setUp()
         # Create multiple IBMData records for different cost centres
         for i in range(5):
-            mixer.blend(
+            baker.make(
                 IBMData,
                 fy=self.fy,
                 ibmIdentifier=f"TEST_{i:03d}",
@@ -290,7 +288,7 @@ class CodeUpdateCreateViewTest(IbmsTestCase):
 
     def setUp(self):
         super().setUp()
-        mixer.blend(GLPivDownload, fy=self.fy, costCentre="999")
+        baker.make(GLPivDownload, fy=self.fy, costCentre="999")
 
     def test_code_update_create_sets_modifier_and_creates_revision(self):
         """CodeUpdateCreateView should set the modifier and create an initial revision on successful creation."""
@@ -331,7 +329,7 @@ class DataAmendmentUpdateViewTest(IbmsTestCase):
         self.other_user = self._create_user("otheruser")
 
         # Create IBMData that user can amend
-        self.ibmdata_to_amend = mixer.blend(
+        self.ibmdata_to_amend = baker.make(
             IBMData,
             fy=self.fy,
             ibmIdentifier="AMEND_001",
@@ -359,7 +357,7 @@ class DataAmendmentUpdateViewTest(IbmsTestCase):
 
     def test_data_amendment_list_rule_budgetarea(self):
         """Test the DataAmendmentList view business rule: filter out blank budgetArea"""
-        ibmdata2 = mixer.blend(IBMData, fy=self.fy, costCentre="999", budgetArea="", activity="AB1", projectSponsor=self.fake.name())
+        ibmdata2 = baker.make(IBMData, fy=self.fy, costCentre="999", budgetArea="", activity="AB1", projectSponsor=self.fake.name())
         url = reverse("ibms:data_amendment_list")
         response = self.client.get(url, {"cost_centre": "999"})
         # The new IBMData record shouldn't be in the response.
@@ -368,7 +366,7 @@ class DataAmendmentUpdateViewTest(IbmsTestCase):
 
     def test_data_amendment_list_rule_dj0(self):
         """Test the DataAmendmentList view business rule: filter out activity DJ0"""
-        ibmdata2 = mixer.blend(IBMData, fy=self.fy, costCentre="999", activity="DJ0", projectSponsor=self.fake.name())
+        ibmdata2 = baker.make(IBMData, fy=self.fy, costCentre="999", activity="DJ0", projectSponsor=self.fake.name())
         url = reverse("ibms:data_amendment_list")
         response = self.client.get(url, {"cost_centre": "999"})
         self.assertNotContains(response, ibmdata2.ibmIdentifier)

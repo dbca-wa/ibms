@@ -770,7 +770,7 @@ dev = [
     { name = "faker" },
     { name = "ipdb" },
     { name = "ipython" },
-    { name = "mixer" },
+    { name = "model-bakery" },
     { name = "pre-commit" },
 ]
 
@@ -806,7 +806,7 @@ dev = [
     { name = "faker", specifier = ">=12.0" },
     { name = "ipdb", specifier = ">=0.13" },
     { name = "ipython", specifier = ">=9.19" },
-    { name = "mixer", specifier = ">=7.2" },
+    { name = "model-bakery", specifier = ">=1.25" },
     { name = "pre-commit", specifier = ">=4.7" },
 ]
 
@@ -1006,15 +1006,15 @@ wheels = [
 ]
 
 [[package]]
-name = "mixer"
-version = "7.2.0"
+name = "model-bakery"
+version = "1.25.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "faker" },
+    { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b7/88/02c8bc94fa6819c5ef8dc49128de22db5f756ec28f473837af07701b0deb/mixer-7.2.0.tar.gz", hash = "sha256:7cc84aecea63144a12dd295ee6d407cd02298d1698e4794193e0776568788a78", size = 49619, upload-time = "2021-10-13T15:32:01.056Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/27/e1/ba1654f0aeb53b58361b6cade8903ebb1dae8fcae2a2d3d43ccfcad11928/model_bakery-1.25.1.tar.gz", hash = "sha256:7bc5a94e5383bc3854a144362fe8e4237d33fd24fde0f935ab5a02c0f65358c9", size = 31774, upload-time = "2026-12-12T09:55:14.96Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0f/c0/003ac44d7d3606383850ca3d0aec0f9775a2ef8f11ba4ecae7400351bd33/mixer-7.2.0-py3-none-any.whl", hash = "sha256:d5d6466bd6227f9d3c5002b443f01ca13f4cd8dc3bd5f7715f0788dc9632975f", size = 38462, upload-time = "2021-10-13T15:31:59.747Z" },
+    { url = "https://files.pythonhosted.org/packages/c7/0e/5b986161b942b696a137fd54f9fc3cc687c69c8978e2f36b8df90de3dc12/model_bakery-1.25.1-py3-none-any.whl", hash = "sha256:1476c1b0228e54b3ed008fa90753b2d75088935021a0f78b0a5f84f7714ee72e", size = 33200, upload-time = "2026-12-12T09:55:13.727Z" },
 ]
 
 [[package]]

@@ -1,6 +1,5 @@
-import ibms.mixer_faker_compat  # noqa: F401  -- must precede mixer import
 from django.test.client import Client
-from mixer.backend.django import mixer
+from model_bakery import baker
 
 from ibms.models import DepartmentProgram, GeneralServicePriority, GLPivDownload, IBMData
 from ibms.tests import IbmsTestCase
@@ -14,7 +13,7 @@ class IBMDataTest(IbmsTestCase):
     def test_get_service_priority_with_matches(self):
         """Test finding matching service priority in order of preference"""
         # Create a matching GeneralServicePriority
-        sp = mixer.blend(
+        sp = baker.make(
             GeneralServicePriority,
             fy=self.fy,
             servicePriorityNo=self.ibmdata.servicePriorityID,
@@ -32,7 +31,7 @@ class IBMDataTest(IbmsTestCase):
 
     def test_get_service_priority_existing_link(self):
         """Test returning already-set service_priority"""
-        sp = mixer.blend(
+        sp = baker.make(
             GeneralServicePriority,
             fy=self.fy,
             servicePriorityNo=self.ibmdata.servicePriorityID,
@@ -45,12 +44,12 @@ class IBMDataTest(IbmsTestCase):
 
     def test_save_auto_links_service_priority(self):
         """Verify save() automatically links service priority objects"""
-        sp = mixer.blend(
+        sp = baker.make(
             GeneralServicePriority,
             fy=self.fy,
             servicePriorityNo="TEST_SP_001",
         )
-        new_ibm = mixer.blend(
+        new_ibm = baker.make(
             IBMData,
             fy=self.fy,
             servicePriorityID=sp.servicePriorityNo,
@@ -120,7 +119,7 @@ class IBMDataTest(IbmsTestCase):
 
     def test_get_region_branch_with_glpivdownload(self):
         """Test region branch retrieval from linked GLPivDownload"""
-        gl = mixer.blend(
+        gl = baker.make(
             GLPivDownload,
             fy=self.fy,
             codeID=self.ibmdata.ibmIdentifier,
@@ -135,13 +134,13 @@ class IBMDataTest(IbmsTestCase):
 
     def test_get_region_branch_with_multiple_glpivdownloads(self):
         """Test returns first GLPivDownload when multiple exist"""
-        mixer.blend(
+        baker.make(
             GLPivDownload,
             fy=self.fy,
             codeID=self.ibmdata.ibmIdentifier,
             regionBranch="First Region",
         )
-        mixer.blend(
+        baker.make(
             GLPivDownload,
             fy=self.fy,
             codeID=self.ibmdata.ibmIdentifier,
@@ -158,7 +157,7 @@ class GLPivDownloadTest(IbmsTestCase):
 
     def setUp(self):
         super().setUp()
-        self.gl = mixer.blend(
+        self.gl = baker.make(
             GLPivDownload,
             fy=self.fy,
             downloadPeriod="15/03/2024",
@@ -171,7 +170,7 @@ class GLPivDownloadTest(IbmsTestCase):
 
     def test_save_auto_link_ibmdata(self):
         """Verify save() automatically links matching IBMData"""
-        new_gl = mixer.blend(
+        new_gl = baker.make(
             GLPivDownload,
             fy=self.fy,
             codeID=self.ibmdata.ibmIdentifier,
@@ -185,7 +184,7 @@ class GLPivDownloadTest(IbmsTestCase):
 
     def test_save_auto_link_ibmdata_not_found(self):
         """Verify save() leaves ibmdata None when no match"""
-        new_gl = mixer.blend(
+        new_gl = baker.make(
             GLPivDownload,
             fy=self.fy,
             codeID="NONEXISTENT",
@@ -199,12 +198,12 @@ class GLPivDownloadTest(IbmsTestCase):
 
     def test_save_auto_link_department_program(self):
         """Verify save() automatically links DepartmentProgram"""
-        dept = mixer.blend(
+        dept = baker.make(
             DepartmentProgram,
             fy=self.fy,
             ibmIdentifier=self.ibmdata.ibmIdentifier,
         )
-        new_gl = mixer.blend(
+        new_gl = baker.make(
             GLPivDownload,
             fy=self.fy,
             codeID=self.ibmdata.ibmIdentifier,
@@ -218,7 +217,7 @@ class GLPivDownloadTest(IbmsTestCase):
 
     def test_save_parse_download_period_date(self):
         """Verify save() parses downloadPeriod string to download_period date"""
-        new_gl = mixer.blend(
+        new_gl = baker.make(
             GLPivDownload,
             fy=self.fy,
             downloadPeriod="15/03/2024",
@@ -233,7 +232,7 @@ class GLPivDownloadTest(IbmsTestCase):
 
     def test_save_date_parsing_invalid_format(self):
         """Verify save() handles invalid date format gracefully"""
-        new_gl = mixer.blend(
+        new_gl = baker.make(
             GLPivDownload,
             fy=self.fy,
             downloadPeriod="2024-03-15",  # Invalid format
@@ -245,7 +244,7 @@ class GLPivDownloadTest(IbmsTestCase):
 
     def test_save_does_not_overwrite_existing_ibmdata_link(self):
         """Verify save() does not overwrite existing ibmdata link"""
-        other_ibm = mixer.blend(
+        other_ibm = baker.make(
             IBMData,
             fy=self.fy,
         )
@@ -268,7 +267,7 @@ class GLPivDownloadTest(IbmsTestCase):
 
     def test_get_department_program_found(self):
         """Verify get_department_program() returns matching object"""
-        dept = mixer.blend(
+        dept = baker.make(
             DepartmentProgram,
             fy=self.fy,
             ibmIdentifier=self.ibmdata.ibmIdentifier,
