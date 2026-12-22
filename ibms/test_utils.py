@@ -6,6 +6,8 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from django.test import TestCase
+
+import ibms.mixer_faker_compat  # noqa: F401  -- must precede mixer import
 from mixer.backend.django import mixer
 
 from ibms.models import (

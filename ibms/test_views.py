@@ -4,6 +4,8 @@ from datetime import date
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test.client import Client
 from django.urls import reverse
+
+import ibms.mixer_faker_compat  # noqa: F401  -- must precede mixer import
 from mixer.backend.django import mixer
 from reversion.models import Version
 

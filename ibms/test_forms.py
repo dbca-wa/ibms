@@ -1,5 +1,7 @@
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
+
+import ibms.mixer_faker_compat  # noqa: F401  -- must precede mixer import
 from mixer.backend.django import mixer
 
 from ibms.forms import ClearGLPivotForm, UploadForm

@@ -1,3 +1,4 @@
+import ibms.mixer_faker_compat  # noqa: F401  -- must precede mixer import
 from random import randint
 
 from django.contrib.auth import get_user_model

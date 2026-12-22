@@ -1,3 +1,4 @@
+import ibms.mixer_faker_compat  # noqa: F401  -- must precede mixer import
 from django.test.client import Client
 from django.urls import reverse
 from mixer.backend.django import mixer
