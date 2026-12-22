@@ -1,6 +1,8 @@
+from itertools import cycle
+
 from django.test.client import Client
 from django.urls import reverse
-from mixer.backend.django import mixer
+from model_bakery import baker
 from sfm.models import CostCentre, MeasurementType, MeasurementValue, Quarter, SFMMetric
 
 from ibms.models import FinancialYear
@@ -42,17 +44,19 @@ class SfmViewsTest(IbmsTestCase):
     def test_sfm_ajax_endpoints(self):
         """Test sfm JSON endpoints for AJAX requests."""
         # For this, we need some dummy records.
-        mixer.cycle(3).blend(CostCentre)
-        mixer.cycle(3).blend(FinancialYear)
-        mixer.cycle(3).blend(SFMMetric, financialYear=mixer.SELECT)
-        mixer.cycle(3).blend(Quarter, financialYear=mixer.SELECT)
-        mixer.cycle(3).blend(MeasurementType)
-        mixer.cycle(3).blend(
+        cost_centres = baker.make(CostCentre, _quantity=3, _fill_optional=True)
+        fys = baker.make(FinancialYear, _quantity=3)
+        metrics = baker.make(SFMMetric, _quantity=3, fy=cycle(fys))
+        quarters = baker.make(Quarter, _quantity=3, fy=cycle(fys))
+        measurement_types = baker.make(MeasurementType, _quantity=3)
+        baker.make(
             MeasurementValue,
-            quarter=mixer.SELECT,
-            sfmMetric=mixer.SELECT,
-            measurementType=mixer.SELECT,
-            costCentre=mixer.SELECT,
+            _quantity=3,
+            quarter=cycle(quarters),
+            sfmMetric=cycle(metrics),
+            measurementType=cycle(measurement_types),
+            costCentre=cycle(cost_centres),
+            _fill_optional=True,
         )
 
         self.client.login(username="admin", password="test")

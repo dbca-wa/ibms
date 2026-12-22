@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from django.test import TestCase
-from mixer.backend.django import mixer
+from model_bakery import baker
 
 from ibms.models import (
     CorporateStrategy,
@@ -53,17 +53,17 @@ class GetDownloadPeriodTest(IbmsTestCase):
         """get_download_period should return newest download_period"""
 
         # Create multiple GLPivDownload records with different periods
-        gl1 = mixer.blend(
+        gl1 = baker.make(
             GLPivDownload,
             fy=self.fy,
             download_period=datetime(2024, 1, 15).date(),
         )
-        gl2 = mixer.blend(
+        gl2 = baker.make(
             GLPivDownload,
             fy=self.fy,
             download_period=datetime(2024, 3, 20).date(),
         )
-        gl3 = mixer.blend(
+        gl3 = baker.make(
             GLPivDownload,
             fy=self.fy,
             download_period=datetime(2024, 2, 10).date(),
@@ -76,8 +76,8 @@ class GetDownloadPeriodTest(IbmsTestCase):
         """get_download_period should return today if all periods are null"""
 
         # Create GLPivDownload records with null download_period
-        mixer.blend(GLPivDownload, fy=self.fy, download_period=None)
-        mixer.blend(GLPivDownload, fy=self.fy, download_period=None)
+        baker.make(GLPivDownload, fy=self.fy, download_period=None)
+        baker.make(GLPivDownload, fy=self.fy, download_period=None)
 
         dl_period = get_download_period()
         self.assertEqual(dl_period, date.today())
@@ -160,22 +160,22 @@ class IBMDataDisplayMethodsTest(IbmsTestCase):
 
     def test_account_display_formatting_zero_padding(self):
         """Account field should be zero-padded when displayed"""
-        ibm = mixer.blend(IBMData, fy=self.fy, account=5)
+        ibm = baker.make(IBMData, fy=self.fy, account=5)
         self.assertEqual(ibm.get_account_display(), "05")
 
     def test_service_display_formatting_zero_padding(self):
         """Service field should be zero-padded when displayed"""
-        ibm = mixer.blend(IBMData, fy=self.fy, service=3)
+        ibm = baker.make(IBMData, fy=self.fy, service=3)
         self.assertEqual(ibm.get_service_display(), "03")
 
     def test_project_display_formatting_zero_padding(self):
         """Project field should be zero-padded to 4 digits"""
-        ibm = mixer.blend(IBMData, fy=self.fy, project="42")
+        ibm = baker.make(IBMData, fy=self.fy, project="42")
         self.assertEqual(ibm.get_project_display(), "0042")
 
     def test_job_display_formatting_zero_padding(self):
         """Job field should be zero-padded to 3 digits"""
-        ibm = mixer.blend(IBMData, fy=self.fy, job="5")
+        ibm = baker.make(IBMData, fy=self.fy, job="5")
         self.assertEqual(ibm.get_job_display(), "005")
 
 
@@ -184,17 +184,17 @@ class GLPivDownloadDisplayMethodsTest(IbmsTestCase):
 
     def test_account_display_formatting_zero_padding(self):
         """GLPivDownload account should be zero-padded"""
-        gl = mixer.blend(GLPivDownload, fy=self.fy, account=5)
+        gl = baker.make(GLPivDownload, fy=self.fy, account=5)
         self.assertEqual(gl.get_account_display(), "05")
 
     def test_project_display_formatting_zero_padding(self):
         """GLPivDownload project should be zero-padded to 4 digits"""
-        gl = mixer.blend(GLPivDownload, fy=self.fy, project="42")
+        gl = baker.make(GLPivDownload, fy=self.fy, project="42")
         self.assertEqual(gl.get_project_display(), "0042")
 
     def test_job_display_formatting_zero_padding(self):
         """GLPivDownload job should be zero-padded to 3 digits"""
-        gl = mixer.blend(GLPivDownload, fy=self.fy, job="5")
+        gl = baker.make(GLPivDownload, fy=self.fy, job="5")
         self.assertEqual(gl.get_job_display(), "005")
 
 
@@ -252,7 +252,7 @@ class IbmsImportFromCsvGLPivDownloadTest(IbmsTestCase):
     def test_import_links_ibmdata_when_present(self):
         """GLPivDownload import should set ibmdata FK when a matching IBMData record exists"""
         # Create an IBMData record matching the codeID in the CSV: 418-01-12-GC2-GAS1-945
-        mixer.blend(IBMData, fy=self.fy, ibmIdentifier="418-01-12-GC2-GAS1-945")
+        baker.make(IBMData, fy=self.fy, ibmIdentifier="418-01-12-GC2-GAS1-945")
         ibms_import_from_csv(self.csv_path, self.fy, GLPivDownload)
         gl = GLPivDownload.objects.filter(fy=self.fy, codeID="418-01-12-GC2-GAS1-945").first()
         self.assertIsNotNone(gl)
@@ -339,7 +339,7 @@ class IbmsImportFromCsvIBMDataTest(IbmsTestCase):
     def test_import_updates_existing_record(self):
         """Importing an ibmIdentifier that already exists should update, not duplicate"""
         # Pre-create with different budgetArea
-        mixer.blend(IBMData, fy=self.fy, ibmIdentifier="418-01-12-GC2-GAS1-945", budgetArea="Old")
+        baker.make(IBMData, fy=self.fy, ibmIdentifier="418-01-12-GC2-GAS1-945", budgetArea="Old")
         ibms_import_from_csv(self.csv_path, self.fy, IBMData)
         # Should still be exactly 1 record with this identifier
         self.assertEqual(IBMData.objects.filter(fy=self.fy, ibmIdentifier="418-01-12-GC2-GAS1-945").count(), 1)
@@ -402,7 +402,7 @@ class IbmsImportFromCsvCorporateStrategyTest(IbmsTestCase):
 
     def test_import_updates_existing_record(self):
         """Re-importing should update an existing CorporateStrategy"""
-        mixer.blend(CorporateStrategy, fy=self.fy, corporateStrategyNo="S01", description1="Old")
+        baker.make(CorporateStrategy, fy=self.fy, corporateStrategyNo="S01", description1="Old")
         ibms_import_from_csv(self.csv_path, self.fy, CorporateStrategy)
         self.assertEqual(CorporateStrategy.objects.filter(fy=self.fy, corporateStrategyNo="S01").count(), 1)
         cs = CorporateStrategy.objects.get(fy=self.fy, corporateStrategyNo="S01")
@@ -453,7 +453,7 @@ class IbmsImportFromCsvDepartmentProgramTest(IbmsTestCase):
     def test_import_links_glpivdownload_when_present(self):
         """DepartmentProgram import should link existing unlinked GLPivDownload records"""
         # Create a GLPivDownload with matching codeID but no department_program FK
-        gl = mixer.blend(GLPivDownload, fy=self.fy, codeID="151-01-11-GE1-0000-000", department_program=None)
+        gl = baker.make(GLPivDownload, fy=self.fy, codeID="151-01-11-GE1-0000-000", department_program=None)
         ibms_import_from_csv(self.csv_path, self.fy, DepartmentProgram)
         gl.refresh_from_db()
         self.assertIsNotNone(gl.department_program)

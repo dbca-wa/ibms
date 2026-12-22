@@ -3,7 +3,7 @@ from random import randint
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from faker import Faker
-from mixer.backend.django import mixer
+from model_bakery import baker
 
 from ibms.models import FinancialYear, IBMData
 
@@ -29,10 +29,11 @@ class IbmsTestCase(TestCase):
             last_name=self.fake.last_name(),
         )
         self.user.save()
-        self.fy = mixer.blend(FinancialYear, financialYear="2024/25")
-        self.ibmdata = mixer.blend(
+        self.fy = baker.make(FinancialYear, financialYear="2024/25")
+        self.ibmdata = baker.make(
             IBMData,
             fy=self.fy,
+            ibmIdentifier="AAA001",
             account=randint(1, 99),
             service=randint(10, 99),
             costCentre="999",
