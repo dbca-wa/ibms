@@ -1,6 +1,6 @@
 [project]
 name = "ibms"
-version = "2.12.5"
+version = "2.12.6"
 description = "Integrated Business Management System corporate application"
 authors = [{ name = "Ashley Felton", email = "ashley.felton@dbca.wa.gov.au" }]
 license = "Apache-2.0"
