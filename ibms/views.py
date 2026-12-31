@@ -154,7 +154,7 @@ class UploadView(IbmsFormView):
         messages.success(self.request, f"File uploaded successfully ({blob_name}). Notification will be sent when processing is complete.")
         # User email notifications (success/failure) take place in the task.
         process_uploaded_csv.enqueue(blob_name, fy.financialYear, file_type, self.request.user.username)
-        return super(UploadView, self).form_valid(form)
+        return super().form_valid(form)
 
 
 class DownloadView(IbmsFormView):
@@ -347,7 +347,7 @@ class CodeUpdateAdminView(IbmsFormView):
         return response
 
 
-class JSONResponseMixin(object):
+class JSONResponseMixin:
     """View mixin to return a JSON response to requests."""
 
     http_method_names = ["get", "head", "options"]

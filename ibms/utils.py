@@ -2,9 +2,10 @@ import codecs
 import csv
 import io
 import os
+from collections.abc import Sequence
 from contextlib import contextmanager
 from datetime import date, datetime
-from typing import Literal, Optional, Sequence, Tuple
+from typing import Literal
 
 from azure.storage.blob import BlobClient
 from django.conf import settings
@@ -30,26 +31,18 @@ from ibms.models import (
 class IBMSValidationError(Exception):
     """Base validation error for IBMS data import"""
 
-    pass
-
 
 class FieldLengthError(IBMSValidationError):
     """Field exceeds maximum length"""
-
-    pass
 
 
 class ColumnCountError(IBMSValidationError):
     """The number of columns for a row does not match the required count"""
 
-    pass
-
 
 def get_download_period() -> date:
     """Return the 'newest' download_period date value for all the GLPivDownload objects."""
-    if not GLPivDownload.objects.exists():
-        return date.today()
-    elif not GLPivDownload.objects.filter(download_period__isnull=False).exists():
+    if not GLPivDownload.objects.exists() or not GLPivDownload.objects.filter(download_period__isnull=False).exists():
         return date.today()
     return GLPivDownload.objects.order_by("-download_period").first().download_period
 
@@ -126,8 +119,8 @@ def ibms_import_from_csv(
         | ERServicePriority
         | ServicePriorityMapping
     ],
-    user: Optional[User] = None,
-) -> Tuple:
+    user: User | None = None,
+) -> tuple:
     """Generic utility function to take a CSV source (file path or Azure BlobClient),
     a FinancialYear object and an IBMS model, and import that data (update existing or create new records).
     Data validation is carried out during the import.

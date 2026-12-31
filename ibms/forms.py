@@ -30,7 +30,7 @@ class HelperForm(forms.Form):
     """Base form class with a crispy_forms FormHelper."""
 
     def __init__(self, *args, **kwargs):
-        super(HelperForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_class = "form-horizontal"
         self.helper.label_class = "col-xs-12 col-sm-4 col-md-3 col-lg-2"
@@ -47,7 +47,7 @@ class FinancialYearFilterForm(HelperForm):
 
 class ClearGLPivotForm(FinancialYearFilterForm):
     def __init__(self, *args, **kwargs):
-        super(ClearGLPivotForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.helper.layout = Layout(
             HTML("""<div class="row">
                 <div class="col-md-10 col-lg-9 alert alert-warning">
@@ -90,7 +90,7 @@ class UploadForm(FinancialYearFilterForm):
     upload_file = forms.FileField(label="CSV file")
 
     def __init__(self, *args, **kwargs):
-        super(UploadForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         # crispy_forms layout
         self.helper.layout = Layout(
             "upload_file_type",
@@ -111,7 +111,7 @@ class UploadForm(FinancialYearFilterForm):
 
 class DownloadForm(FinancialYearFilterForm):
     def __init__(self, request, *args, **kwargs):
-        super(DownloadForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.request = request
         self.fields["cost_centre"] = forms.ChoiceField(
             choices=get_generic_choices(GLPivDownload, "costCentre", allow_null=True), required=False
@@ -143,15 +143,20 @@ class DownloadForm(FinancialYearFilterForm):
         """
         if not self.request.user.is_superuser:
             d = self.cleaned_data
-            if not d["cost_centre"] and not d["region"] and not d["division"]:
-                valid = False
-            elif d["cost_centre"] and d["region"] and d["division"]:
-                valid = False
-            elif d["cost_centre"] and (d["region"] or d["division"]):
-                valid = False
-            elif d["region"] and (d["cost_centre"] or d["division"]):
-                valid = False
-            elif d["division"] and (d["cost_centre"] or d["region"]):
+            if (
+                not d["cost_centre"]
+                and not d["region"]
+                and not d["division"]
+                or d["cost_centre"]
+                and d["region"]
+                and d["division"]
+                or d["cost_centre"]
+                and (d["region"] or d["division"])
+                or d["region"]
+                and (d["cost_centre"] or d["division"])
+                or d["division"]
+                and (d["cost_centre"] or d["region"])
+            ):
                 valid = False
             else:
                 valid = True
@@ -165,7 +170,7 @@ class DownloadForm(FinancialYearFilterForm):
 
 class DataAmendmentForm(FinancialYearFilterForm):
     def __init__(self, request, *args, **kwargs):
-        super(DataAmendmentForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.request = request
         self.fields["cost_centre"] = forms.ChoiceField(
             choices=get_generic_choices(GLPivDownload, "costCentre", allow_null=True), required=False
@@ -259,7 +264,7 @@ class DataAmendmentForm(FinancialYearFilterForm):
 
 class CodeUpdateForm(FinancialYearFilterForm):
     def __init__(self, *args, **kwargs):
-        super(CodeUpdateForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["cost_centre"] = forms.ChoiceField(
             choices=get_generic_choices(GLPivDownload, "costCentre", allow_null=True), required=True
         )
@@ -312,7 +317,7 @@ class CodeUpdateForm(FinancialYearFilterForm):
 
 class ManagerCodeUpdateForm(FinancialYearFilterForm):
     def __init__(self, *args, **kwargs):
-        super(ManagerCodeUpdateForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["report_type"] = forms.ChoiceField(
             choices=(
                 (None, "----------"),
@@ -470,13 +475,13 @@ class ListTextWidget(forms.TextInput):
     """
 
     def __init__(self, name, data_list, *args, **kwargs):
-        super(ListTextWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._name = name
         self._list = data_list
         self.attrs.update({"list": f"{self._name}_list"})
 
     def render(self, name, value, attrs=None, renderer=None):
-        text_html = super(ListTextWidget, self).render(name, value, attrs=attrs)
+        text_html = super().render(name, value, attrs=attrs)
         data_list = f'<datalist id="{self._name}_list">'
         for item in self._list:
             data_list += f'<option value="{item}">'

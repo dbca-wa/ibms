@@ -1,6 +1,5 @@
 import logging
 import os
-from typing import Tuple
 
 from azure.storage.blob import BlobServiceClient
 from django.conf import settings
@@ -28,7 +27,7 @@ LOGGER = logging.getLogger("ibms")
 
 
 @task
-def process_uploaded_csv(blob_name: str, fy: str, file_type: str, username: str) -> Tuple[str, str, int, str]:
+def process_uploaded_csv(blob_name: str, fy: str, file_type: str, username: str) -> tuple[str, str, int, str]:
     """Download a CSV blob from Azure Blob Storage, count its data rows, and log the result."""
     connection_string = os.environ.get("AZURE_STORAGE_CONNECTION_STRING")
     if not connection_string:

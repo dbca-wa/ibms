@@ -1,6 +1,5 @@
 import csv
 import logging
-from typing import List, Optional
 
 from django import forms
 from django.contrib.admin import ModelAdmin, register
@@ -28,9 +27,9 @@ LOGGER = logging.getLogger("ibms")
 
 
 def export_as_csv_action(
-    fields: Optional[List[str]] = None,
-    translations: Optional[List[str]] = None,
-    exclude: Optional[List[str]] = None,
+    fields: list[str] | None = None,
+    translations: list[str] | None = None,
+    exclude: list[str] | None = None,
     header: bool = True,
     description: str = "Export selected objects to CSV",
 ):

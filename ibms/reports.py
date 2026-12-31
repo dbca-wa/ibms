@@ -15,7 +15,7 @@ def service_priority_report(workbook, gl, ibm, nc_sp, pvs_sp, fm_sp):
 
     # Download hyperlink:
     bigfont = easyxf("font: bold 1,height 360;")  # Font height is in "twips" (1/20 of a point)
-    sheet.write(1, 0, Formula('HYPERLINK("{}")'.format(settings.IBM_SERVICE_PRIORITY_URI)), bigfont)
+    sheet.write(1, 0, Formula(f'HYPERLINK("{settings.IBM_SERVICE_PRIORITY_URI}")'), bigfont)
 
     # Padded zeroes number format
     pad2, pad3, pad4 = XFStyle(), XFStyle(), XFStyle()
@@ -64,8 +64,8 @@ def service_priority_report(workbook, gl, ibm, nc_sp, pvs_sp, fm_sp):
 
     # Insert the footer row formulae and '#END OF INPUT'
     sheet.write(current_row + 2, 0, "#END OF INPUT")
-    sheet.write(current_row + 2, 16, Formula("SUM({}:{})".format(cellname(4, 16), cellname(current_row, 16))))
-    sheet.write(current_row + 2, 17, Formula("SUM({}:{})".format(cellname(4, 17), cellname(current_row, 17))))
+    sheet.write(current_row + 2, 16, Formula(f"SUM({cellname(4, 16)}:{cellname(current_row, 16)})"))
+    sheet.write(current_row + 2, 17, Formula(f"SUM({cellname(4, 17)}:{cellname(current_row, 17)})"))
 
     # Sheet 2 - Service priority checkboxes.
     sheet = workbook.get_sheet(1)
@@ -78,7 +78,7 @@ def data_amend_report(workbook, gl, ibm, nc_sp, pvs_sp, fm_sp, ibm_filtered):
 
     # Download hyperlink:
     bigfont = easyxf("font: bold 1,height 360;")  # Font height is in "twips" (1/20 of a point)
-    sheet.write(1, 0, Formula('HYPERLINK("{}")'.format(settings.IBM_DATA_AMEND_URI)), bigfont)
+    sheet.write(1, 0, Formula(f'HYPERLINK("{settings.IBM_DATA_AMEND_URI}")'), bigfont)
 
     # Padded zeroes number format
     pad2, pad3, pad4 = XFStyle(), XFStyle(), XFStyle()
@@ -127,8 +127,8 @@ def data_amend_report(workbook, gl, ibm, nc_sp, pvs_sp, fm_sp, ibm_filtered):
 
     # Insert the footer row formulae and '#END OF INPUT'
     sheet.write(current_row + 2, 0, "#END OF INPUT")
-    sheet.write(current_row + 2, 20, Formula("SUM({}:{})".format(cellname(4, 20), cellname(current_row, 20))))
-    sheet.write(current_row + 2, 21, Formula("SUM({}:{})".format(cellname(4, 21), cellname(current_row, 21))))
+    sheet.write(current_row + 2, 20, Formula(f"SUM({cellname(4, 20)}:{cellname(current_row, 20)})"))
+    sheet.write(current_row + 2, 21, Formula(f"SUM({cellname(4, 21)}:{cellname(current_row, 21)})"))
 
     # Sheet 2 - Service priority checkboxes.
     sheet = workbook.get_sheet(1)
@@ -154,7 +154,7 @@ def code_update_report(workbook_ro, workbook, gl, gl_codeids, nc_sp, pvs_sp, fm_
 
     # Download hyperlink:
     bigfont = easyxf("font: bold 1,height 360;")  # Font height is in "twips" (1/20 of a point)
-    url = Formula('HYPERLINK("{}")'.format(settings.IBM_CODE_UPDATER_URI))
+    url = Formula(f'HYPERLINK("{settings.IBM_CODE_UPDATER_URI}")')
     sheet.write(1, 0, url, bigfont)
 
     # Padded zeroes number format
@@ -208,7 +208,7 @@ def code_update_report(workbook_ro, workbook, gl, gl_codeids, nc_sp, pvs_sp, fm_
         sheet.write(row, 19, g.mPRACategory)
 
         # Write the SUM formula.
-        sheet.write(row, 20, Formula("ROUND(SUM(V{}:GP{}), 0)".format(row + 1, row + 1)))
+        sheet.write(row, 20, Formula(f"ROUND(SUM(V{row + 1}:GP{row + 1}), 0)"))
 
         # Write ytdActual values for matching resource columns (use the dict created earlier).
         # Use the column index of a matching resource code.
@@ -224,10 +224,10 @@ def code_update_report(workbook_ro, workbook, gl, gl_codeids, nc_sp, pvs_sp, fm_
     row += 1
     # Insert the footer row formulae and '#END OF INPUT'
     sheet.write(row, 0, "#END OF INPUT")
-    sheet.write(row, 20, Formula("ROUND(SUM(V{}:GP{}), 0)".format(row + 1, row + 1)))
+    sheet.write(row, 20, Formula(f"ROUND(SUM(V{row + 1}:GP{row + 1}), 0)"))
     for i in range(21, max_col_idx):
         # For cell V:<end> in the footer row, insert a SUM formula.
-        sheet.write(row, i, Formula("ROUND(SUM({}:{}), 0)".format(cellname(4, i), cellname(row - 1, i))))
+        sheet.write(row, i, Formula(f"ROUND(SUM({cellname(4, i)}:{cellname(row - 1, i)}), 0)"))
 
     # Sheet 2: Service priority checkboxes.
     sheet = workbook.get_sheet(1)
@@ -257,7 +257,7 @@ def reload_report(workbook, ibm, nc_sp, pvs_sp, fm_sp, gl):
     pad4 = copy(data_xf)
     pad4.num_format_str = "0000"
     # Download hyperlink:
-    sheet.write(1, 0, Formula('HYPERLINK("{}")'.format(settings.IBM_RELOAD_URI)))
+    sheet.write(1, 0, Formula(f'HYPERLINK("{settings.IBM_RELOAD_URI}")'))
     # Insert data:
     for row, data in enumerate(ibm, 3):
         sheet.write(row, 0, int(data.costCentre), pad3)
